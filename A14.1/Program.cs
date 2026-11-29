@@ -1,18 +1,33 @@
 ﻿namespace A14._1;
 
+using System.Diagnostics;
 using static Extensions;
+using static System.Console;
 
 class Program {
-   static void Main (string[] args) {
+   static void Main () {
+      Stopwatch timer = Stopwatch.StartNew ();
       var words = FileReader ("words.txt");
-      var group = words.MyWhere (a => a.Length > 20);
-      var crtGrp = words.Where (a => a.Length > 20);
-      //foreach(var word in group) Console.WriteLine (word);
-      //foreach (var word in crtGrp) Console.WriteLine (word);
-      int[] arr = [];
-      var sqr = arr.MySelect (a => a * a);
-      foreach (int i in sqr) Console.WriteLine (i);
+      var anagrams = words.GroupBy (a => new string ([.. a.Order ()]))
+                          .MySelect (a => (Count: a.Count (), Words: a)).MyWhere (a => a.Count > 1)
+                          .OrderByDescending (a => a.Count);
+      foreach (var (Count, Words) in anagrams) {
+         Write ($"{Count} ");
+         foreach (var anagram in Words) {
+            Write ($"{anagram} ");
+         }
+         WriteLine ();
+      }
+      timer.Stop ();
+      WriteLine ($"Time taken: {timer.Elapsed}");
+      //int[] arr = [1, 4, 193, -76];
+      //string[] arr2 = ["apple", "abt", "bait", "yazo"];
+      //WriteLine(arr.MyMin());
+      //WriteLine (arr2.MyMin ());
+      //WriteLine(arr.MyCount ());
+      //WriteLine (arr.MyWhere ());
    }
+
    static IEnumerable<string> FileReader (string filename) {
       string line = "";
       using (var file = File.Open (filename, FileMode.Open))
