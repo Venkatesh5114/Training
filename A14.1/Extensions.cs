@@ -1,8 +1,8 @@
 ﻿using System.Runtime.CompilerServices;
 
 public static class Extensions {
-   public static IEnumerable<T> MyWhere<T> (this IEnumerable<T> able, Func<T, bool> predicate = null) {
-      foreach (var item in able) if (predicate (item)) yield return item;
+   public static IEnumerable<T> MyWhere<T> (this IEnumerable<T> able, Func<T, bool>? predicate = null) {
+      foreach (var item in able) if (predicate == null || predicate (item)) yield return item;
    }
 
    public static IEnumerable<U> MySelect<T, U> (this IEnumerable<T> able, Func<T, U> transform) {
@@ -20,9 +20,9 @@ public static class Extensions {
       return min;
    }
 
-   public static int MyCount<T> (this IEnumerable<T> able, Func<T, bool> predicate = null ) {
+   public static int MyCount<T> (this IEnumerable<T> able, Func<T, bool>? predicate = null ) {
       int count = 0;
-      foreach (var item in able) if (predicate (item)) count++;
+      foreach (var item in able) if (predicate == null|| predicate (item)) count++;
       return count;
    }
 }
