@@ -27,6 +27,11 @@ class Wordle {
       string word = SelectWord ();
       bool isValid = true;
       while (true) {
+         if(mWindowWidth != WindowWidth) {
+            Clear ();
+            mWindowWidth = WindowWidth;
+            Display ();
+         }
          string guess = ReadGuess (isValid);
          EState state = UpdateState (guess, word);
          switch (state) {
@@ -50,7 +55,7 @@ class Wordle {
    #region Implementation -------------------------------------------
    // Displays the game board and updates the on-screen keyboard
    void Display () {
-      int gamePosition = WindowWidth / 2 - 5;
+      int gamePosition = mWindowWidth / 2 - WORDSIZE;
       CursorTop = 0;
       for (int i = 0; i < ATTEMPTS; i++) {
          CursorLeft = gamePosition;
@@ -63,9 +68,9 @@ class Wordle {
          }
          WriteLine ();
       }
-      int keyPosition = WindowWidth / 2 - 7;
+      int keyPosition = mWindowWidth / 2 - KEYPERROW;
       CursorLeft = keyPosition - 2;
-      WriteLine (new string (mLineChar, 17));
+      WriteLine (mSeperatorLine);
       CursorLeft = keyPosition;
       for (int i = 0; i < 26; i++) {
          char c = (char)('A' + i);
@@ -84,15 +89,20 @@ class Wordle {
 
    // Accepts keyboard input and constructs a five-letter word guess
    string ReadGuess (bool isPrevValid) {
-      int cursorPos = WindowWidth / 2 + WORDSIZE;
+      int cursorPos = mWindowWidth / 2 + WORDSIZE;
       if (isPrevValid) {
-         cursorPos = WindowWidth / 2 - WORDSIZE;
+         cursorPos = mWindowWidth / 2 - WORDSIZE;
          inputChar.Clear ();
       }
       SetCursorPosition (cursorPos, mRow);
       if (isPrevValid) Write (mCircle);
       while (true) {
          var key = ReadKey (true);
+         if (mPrintMessage) {
+            EraseMessage ();
+            SetCursorPosition (cursorPos, mRow);
+            mPrintMessage = false;
+         }
          switch (key.Key) {
             case ConsoleKey.Backspace or ConsoleKey.LeftArrow:
                if (inputChar.Length > 0) {
@@ -126,14 +136,18 @@ class Wordle {
 
    // Displays a centered message in the specified foreground color
    void PrintMessage (string message, ConsoleColor color) {
-      int x = WindowWidth / 2 - message.Length / 2;
-      int y = 12;
-      SetCursorPosition (0, y);
-      Write (new string (' ', WindowWidth));
-      SetCursorPosition (x, y);
+      int RowPosition = (mWindowWidth - message.Length) / 2;
+      SetCursorPosition (RowPosition, MESSAGEROW);
       ForegroundColor = color;
       WriteLine (message);
       ResetColor ();
+      mPrintMessage = true;
+   }
+
+   // Clears the message displayed on the console
+   void EraseMessage () {
+      SetCursorPosition (0, MESSAGEROW);
+      Write (new string (' ', mWindowWidth));
    }
 
    // Validates the guess, evaluates letter positions, and updates their colors
@@ -204,9 +218,11 @@ class Wordle {
    HashSet<string> mValidWords;
    string[] mSelectWords;
    int mRow = 0;
-   char mLineChar = '-';
+   int mWindowWidth = WindowWidth;
+   string mSeperatorLine = new ('-', 17);
    string mCircle = "◌ ";
    string mDot = "\u00b7 ";
+   bool mPrintMessage = false;
    StringBuilder inputChar = new ();
    #endregion
 
@@ -214,6 +230,7 @@ class Wordle {
    const int KEYPERROW = 7;
    const int ATTEMPTS = 6;
    const int WORDSIZE = 5;
+   const int MESSAGEROW = 12;
    #endregion
 }
 #endregion
