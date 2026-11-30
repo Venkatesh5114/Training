@@ -11,13 +11,7 @@ class Program {
       var anagrams = words.GroupBy (a => new string ([.. a.Order ()]))
                           .MySelect (a => (Count: a.Count (), Words: a)).MyWhere (a => a.Count > 1)
                           .OrderByDescending (a => a.Count);
-      foreach (var (Count, Words) in anagrams) {
-         Write ($"{Count} ");
-         foreach (var anagram in Words) {
-            Write ($"{anagram} ");
-         }
-         WriteLine ();
-      }
+      foreach (var (Count, Words) in anagrams) WriteLine ($"{Count} {string.Join(" ", Words)}");
       timer.Stop ();
       WriteLine ($"Time taken: {timer.Elapsed}");
       //int[] arr = [1, 4, 193, -76];
