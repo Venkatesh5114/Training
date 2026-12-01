@@ -1,0 +1,11 @@
+﻿using System.Net.Http.Headers;
+
+class Program
+{
+    static void Main()
+    {
+      PriorityQueue<int> priorityQueue = new ();
+      Random rnd = new ();
+      for(int i = 0; i < 10; i++) priorityQueue.Enqueue (rnd.Next(100));
+    }
+}
