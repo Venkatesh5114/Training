@@ -17,7 +17,8 @@ class Program {
       CursorVisible = false;
       try {
          Wordle wordle = new ();
-         wordle.Run ();
+         //wordle.Run ();
+         wordle.RunTest ("APPLE\nMANGO\nJUICE\nSTORM\nDRAWN\nSTRAW\n", "STRAW");
       } catch (Exception ex) {
          WriteLine ($"Error: {ex.Message}");
       } finally {

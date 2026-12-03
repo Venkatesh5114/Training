@@ -11,7 +11,7 @@ using System.Text;
 using static System.Console;
 
 #region class Wordle ------------------------------------------------------------------------------
-class Wordle {
+public class Wordle {
    #region Constructor ----------------------------------------------
    /// <summary>Initializes the game with the supplied word list and target word</summary>
    public Wordle () {
@@ -24,10 +24,10 @@ class Wordle {
    /// <summary>Runs the Wordle game until the word is guessed or attempts are exhausted</summary>
    public void Run () {
       Display ();
-      string word = SelectWord ();
+      string word = "APPLE";
       bool isValid = true;
       while (true) {
-         if(mWindowWidth != WindowWidth) {
+         if (mWindowWidth != WindowWidth) {
             Clear ();
             mWindowWidth = WindowWidth;
             Display ();
@@ -41,21 +41,114 @@ class Wordle {
                PrintMessage ($"{guess} is not a valid word", ConsoleColor.Yellow);
                break;
             case EState.Correct:
+               Display ();
                PrintMessage ($"You guessed the word {word}!", ConsoleColor.Green);
                return;
             case EState.AttemptsExhausted:
+               Display ();
                PrintMessage ($"The word was {word}", ConsoleColor.Red);
                return;
          }
          if (isValid) Display ();
       }
    }
+
+   public void RunTest (string testWord, string secretWord) {
+      WriteOutput ();
+      int index = 0;
+      while (index < testWord.Length) {
+         string word = ReadWord (ref index, testWord);
+         EState state = UpdateState (word, secretWord);
+         switch (state) {
+            case EState.Valid: WriteOutput (); break;
+            case EState.Invalid:
+               File.AppendAllText ("Output.txt", $"\n[{word} is not a valid word]\n");
+               break;
+            case EState.Correct:
+               WriteOutput ();
+               File.AppendAllText ("Output.txt", $"\n{{You guessed the word {word}!}}");
+               return;
+            case EState.AttemptsExhausted:
+               WriteOutput ();
+               File.AppendAllText ("Output.txt", $"\n(The word was {word})");
+               return;
+         }
+      }
+      foreach (string text in File.ReadAllLines ("Output.txt")) {
+         WriteLine (text);
+      }
+   }
    #endregion
 
    #region Implementation -------------------------------------------
+   void WriteOutput () {
+      StringBuilder output = new ();
+      for (int i = 0; i < ATTEMPTS; i++) {
+         output.Append ("   ");
+         for (int j = 0; j < WORDSIZE; j++) {
+            int position = i * WORDSIZE + j;
+            if (mLetters[position].color != default) {
+               var (c, color) = mLetters[position];
+               output.Append (Letter (c, color));
+            } else output.Append (mDot);
+         }
+         output.AppendLine ();
+      }
+      output.AppendLine (mSeperatorLine);
+      for (int i = 0; i < 26; i++) {
+         char c = (char)('A' + i);
+         output.Append (Letter (c, mKeyColor.TryGetValue (c, out ConsoleColor color) ? color
+                                                                            : ConsoleColor.White));
+         if ((i + 1) % KEYPERROW == 0) output.AppendLine ();
+      }
+      output.AppendLine ();
+      //WriteLine (output.ToString());
+      File.AppendAllText ("Output.txt", output.ToString ());
+   }
+
+   string Letter (char letter, ConsoleColor color) {
+      return color switch {
+         ConsoleColor.Green => $"{{{letter}}}",
+         ConsoleColor.Blue => $"[{letter}]",
+         ConsoleColor.DarkGray => $"({letter})",
+         _ => $" {letter} ",
+      };
+   }
+
+   string ReadWord (ref int index, string words) {
+      int position = mRow * WORDSIZE;
+      string guess = "";
+      while (index < words.Length) {
+         var key = ConvertToKey (words[index++]);
+         switch (key) {
+            case ConsoleKey.Backspace:
+               mLetters[position--] = default!;
+               WriteOutput ();
+               break;
+            case ConsoleKey.Enter:
+               if (position == (mRow + 1) * WORDSIZE) return guess;
+               break;
+            default:
+               char c = (char)key;
+               if (c >= 'A' && c <= 'Z') {
+                  mLetters[position++] = new (c, ConsoleColor.White);
+                  guess += c;
+                  WriteOutput ();
+               }
+               break;
+         }
+      }
+      return "";
+   }
+
+   ConsoleKey ConvertToKey (char ch) {
+      if (ch is '\n') return ConsoleKey.Enter;
+      else if (ch is '<') return ConsoleKey.Backspace;
+      else return (ConsoleKey)(char.ToUpper (ch));
+   }
    // Displays the game board and updates the on-screen keyboard
    void Display () {
-      int gamePosition = mWindowWidth / 2 - WORDSIZE;
+      int gamePosition = (mWindowWidth - WORDSIZE * SPACEPERLETTER) / 2 - 1;
       CursorTop = 0;
       for (int i = 0; i < ATTEMPTS; i++) {
          CursorLeft = gamePosition;
@@ -68,8 +161,8 @@ class Wordle {
          }
          WriteLine ();
       }
-      int keyPosition = mWindowWidth / 2 - KEYPERROW;
-      CursorLeft = keyPosition - 2;
+      int keyPosition = (mWindowWidth - KEYPERROW * SPACEPERLETTER) / 2;
+      CursorLeft = keyPosition - SPACEPERLETTER;
       WriteLine (mSeperatorLine);
       CursorLeft = keyPosition;
       for (int i = 0; i < 26; i++) {
@@ -83,15 +176,15 @@ class Wordle {
    // Displays a character in the specified foreground color
    void DisplayLetter (char c, ConsoleColor color) {
       ForegroundColor = color;
-      Write ($"{c} ");
+      Write ($" {c} ");
       ResetColor ();
    }
 
    // Accepts keyboard input and constructs a five-letter word guess
    string ReadGuess (bool isPrevValid) {
-      int cursorPos = mWindowWidth / 2 + WORDSIZE;
+      int cursorPos = (mWindowWidth + WORDSIZE * SPACEPERLETTER) / 2 - 1;
       if (isPrevValid) {
-         cursorPos = mWindowWidth / 2 - WORDSIZE;
+         cursorPos = (mWindowWidth - WORDSIZE * SPACEPERLETTER) / 2 - 1;
          inputChar.Clear ();
       }
       SetCursorPosition (cursorPos, mRow);
@@ -107,7 +200,7 @@ class Wordle {
             case ConsoleKey.Backspace or ConsoleKey.LeftArrow:
                if (inputChar.Length > 0) {
                   inputChar.Remove (inputChar.Length - 1, 1);
-                  cursorPos -= 2;
+                  cursorPos -= SPACEPERLETTER;
                   CursorLeft = cursorPos;
                   Write (mCircle);
                   if (inputChar.Length < WORDSIZE - 1) Write (mDot);
@@ -118,12 +211,12 @@ class Wordle {
                if (inputChar.Length == WORDSIZE) return inputChar.ToString ();
                break;
             default:
-               if (char.IsLetter (key.KeyChar) && inputChar.Length < 5) {
+               if (char.IsLetter (key.KeyChar) && inputChar.Length < WORDSIZE) {
                   char c = char.ToUpper (key.KeyChar);
                   CursorLeft = cursorPos;
-                  Write ($"{c} ");
+                  Write ($" {c} ");
                   inputChar.Append (c);
-                  cursorPos += 2;
+                  cursorPos += SPACEPERLETTER;
                   if (inputChar.Length < WORDSIZE) Write (mCircle);
                }
                break;
@@ -180,7 +273,7 @@ class Wordle {
                }
             }
             // Assigns the guessed character and updates its key color if the position is empty
-            if (mLetters[position] == default) {
+            if (mLetters[position].color == default) {
                mLetters[position] = new (guessChar, ConsoleColor.DarkGray);
                UpdateKeyColor (guessChar, ConsoleColor.DarkGray);
             }
@@ -219,9 +312,9 @@ class Wordle {
    string[] mSelectWords;
    int mRow = 0;
    int mWindowWidth = WindowWidth;
-   string mSeperatorLine = new ('-', 17);
-   string mCircle = "◌ ";
-   string mDot = "\u00b7 ";
+   string mSeperatorLine = new ('-', 25);
+   string mCircle = " ◌ ";
+   string mDot = " \u00b7 ";
    bool mPrintMessage = false;
    StringBuilder inputChar = new ();
    #endregion
@@ -231,6 +324,7 @@ class Wordle {
    const int ATTEMPTS = 6;
    const int WORDSIZE = 5;
    const int MESSAGEROW = 12;
+   const int SPACEPERLETTER = 3;
    #endregion
 }
 #endregion
