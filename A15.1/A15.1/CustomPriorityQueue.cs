@@ -1,21 +1,21 @@
-﻿namespace Priority;
-public class PriorityQueue<T> where T : IComparable<T> {
+﻿namespace PriorityQueue;
+public class CustomPriorityQueue<T> where T : IComparable<T> {
    public void Enqueue (T value) {
       mQueue.Add(value);
-      SiftUp (Count - 1);
+      SiftUp (Count);
    }
    public T Dequeue () {
-      if (Count == 1) throw new InvalidOperationException ("Queue is empty");
+      if (Count == 0) throw new InvalidOperationException ("Queue is empty");
       T min = mQueue[1];
       mQueue[1] = mQueue[^1];
-      mQueue.RemoveAt (Count - 1);
+      mQueue.RemoveAt (Count);
       SiftDown (1);
       return min;
    }
 
-   public bool IsEmpty => Count == 1;
+   public bool IsEmpty => Count == 0;
 
-   public int Count => mQueue.Count;
+   public int Count => mQueue.Count - 1;
 
    void SiftUp (int pos) {
       if (pos == 1) return;
@@ -30,7 +30,7 @@ public class PriorityQueue<T> where T : IComparable<T> {
    }
 
    void SiftDown (int pos) {
-      int index = Count - 1;
+      int index = Count;
       if (index == pos) return;
       else if (index == pos * 2 && mQueue[pos * 2].CompareTo (mQueue[pos]) < 0) {
          (mQueue[pos], mQueue[pos * 2]) = (mQueue[pos * 2], mQueue[pos]);
