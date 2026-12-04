@@ -18,7 +18,7 @@ class Program {
       try {
          Wordle wordle = new ();
          //wordle.Run ();
-         wordle.RunTest ("APPLE\nMANGO\nJUICE\nSTORM\nDRAWN\nSTRAW\n", "STRAW");
+         wordle.RunTest ("CLOUD\nPLANT\nGRAPE\nSMILE", "TRAIN", "Output_7.txt");
       } catch (Exception ex) {
          WriteLine ($"Error: {ex.Message}");
       } finally {

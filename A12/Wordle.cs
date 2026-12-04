@@ -23,21 +23,20 @@ public class Wordle {
    #region Methods --------------------------------------------------
    /// <summary>Runs the Wordle game until the word is guessed or attempts are exhausted</summary>
    public void Run () {
+      mWindowWidth = WindowWidth;
       Display ();
-      string word = "APPLE";
-      bool isValid = true;
+      string word = SelectWord ();
       while (true) {
          if (mWindowWidth != WindowWidth) {
             Clear ();
             mWindowWidth = WindowWidth;
             Display ();
          }
-         string guess = ReadGuess (isValid);
+         string guess = ReadGuess ();
          EState state = UpdateState (guess, word);
          switch (state) {
-            case EState.Valid: isValid = true; break;
+            case EState.Valid: Display (); break;
             case EState.Invalid:
-               isValid = false;
                PrintMessage ($"{guess} is not a valid word", ConsoleColor.Yellow);
                break;
             case EState.Correct:
@@ -49,103 +48,37 @@ public class Wordle {
                PrintMessage ($"The word was {word}", ConsoleColor.Red);
                return;
          }
-         if (isValid) Display ();
       }
    }
 
-   public void RunTest (string testWord, string secretWord) {
+   public void RunTest (string testWord, string secretWord, string filename) {
+      mFilePath = Path.Combine (mFilePath, filename);
+      if (File.Exists (mFilePath)) File.Delete (mFilePath);
       WriteOutput ();
       int index = 0;
       while (index < testWord.Length) {
          string word = ReadWord (ref index, testWord);
          EState state = UpdateState (word, secretWord);
+         if (word == "") return;
          switch (state) {
             case EState.Valid: WriteOutput (); break;
             case EState.Invalid:
-               File.AppendAllText ("Output.txt", $"\n[{word} is not a valid word]\n");
+               File.AppendAllText (mFilePath, $"\n[{word} is not a valid word]\n");
                break;
             case EState.Correct:
                WriteOutput ();
-               File.AppendAllText ("Output.txt", $"\n{{You guessed the word {word}!}}");
+               File.AppendAllText (mFilePath, $"\n{{You guessed the word {secretWord}!}}");
                return;
             case EState.AttemptsExhausted:
                WriteOutput ();
-               File.AppendAllText ("Output.txt", $"\n(The word was {word})");
+               File.AppendAllText (mFilePath, $"\n(The word was {secretWord})");
                return;
          }
-      }
-      foreach (string text in File.ReadAllLines ("Output.txt")) {
-         WriteLine (text);
       }
    }
    #endregion
 
    #region Implementation -------------------------------------------
-   void WriteOutput () {
-      StringBuilder output = new ();
-      for (int i = 0; i < ATTEMPTS; i++) {
-         output.Append ("   ");
-         for (int j = 0; j < WORDSIZE; j++) {
-            int position = i * WORDSIZE + j;
-            if (mLetters[position].color != default) {
-               var (c, color) = mLetters[position];
-               output.Append (Letter (c, color));
-            } else output.Append (mDot);
-         }
-         output.AppendLine ();
-      }
-      output.AppendLine (mSeperatorLine);
-      for (int i = 0; i < 26; i++) {
-         char c = (char)('A' + i);
-         output.Append (Letter (c, mKeyColor.TryGetValue (c, out ConsoleColor color) ? color
-                                                                            : ConsoleColor.White));
-         if ((i + 1) % KEYPERROW == 0) output.AppendLine ();
-      }
-      output.AppendLine ();
-      //WriteLine (output.ToString());
-      File.AppendAllText ("Output.txt", output.ToString ());
-   }
-
-   string Letter (char letter, ConsoleColor color) {
-      return color switch {
-         ConsoleColor.Green => $"{{{letter}}}",
-         ConsoleColor.Blue => $"[{letter}]",
-         ConsoleColor.DarkGray => $"({letter})",
-         _ => $" {letter} ",
-      };
-   }
-
-   string ReadWord (ref int index, string words) {
-      int position = mRow * WORDSIZE;
-      string guess = "";
-      while (index < words.Length) {
-         var key = ConvertToKey (words[index++]);
-         switch (key) {
-            case ConsoleKey.Backspace:
-               mLetters[position--] = default!;
-               WriteOutput ();
-               break;
-            case ConsoleKey.Enter:
-               if (position == (mRow + 1) * WORDSIZE) return guess;
-               break;
-            default:
-               char c = (char)key;
-               if (c >= 'A' && c <= 'Z') {
-                  mLetters[position++] = new (c, ConsoleColor.White);
-                  guess += c;
-                  WriteOutput ();
-               }
-               break;
-         }
-      }
-      return "";
-   }
-
-   ConsoleKey ConvertToKey (char ch) {
-      if (ch is '\n') return ConsoleKey.Enter;
-      else if (ch is '<') return ConsoleKey.Backspace;
-      else return (ConsoleKey)(char.ToUpper (ch));
-   }
    // Displays the game board and updates the on-screen keyboard
    void Display () {
       int gamePosition = (mWindowWidth - WORDSIZE * SPACEPERLETTER) / 2 - 1;
@@ -181,43 +114,38 @@ public class Wordle {
    }
 
    // Accepts keyboard input and constructs a five-letter word guess
-   string ReadGuess (bool isPrevValid) {
-      int cursorPos = (mWindowWidth + WORDSIZE * SPACEPERLETTER) / 2 - 1;
-      if (isPrevValid) {
-         cursorPos = (mWindowWidth - WORDSIZE * SPACEPERLETTER) / 2 - 1;
-         inputChar.Clear ();
-      }
+   string ReadGuess () {
+      bool isPrevValid = mPosition == mRow * WORDSIZE;
+      int cursorPos = (mWindowWidth + (isPrevValid ? -WORDSIZE : WORDSIZE) * SPACEPERLETTER) / 2 - 1;
       SetCursorPosition (cursorPos, mRow);
       if (isPrevValid) Write (mCircle);
       while (true) {
          var key = ReadKey (true);
+         int wordLength = mPosition - mRow * WORDSIZE;
          if (mPrintMessage) {
             EraseMessage ();
             SetCursorPosition (cursorPos, mRow);
             mPrintMessage = false;
          }
          switch (key.Key) {
-            case ConsoleKey.Backspace or ConsoleKey.LeftArrow:
-               if (inputChar.Length > 0) {
-                  inputChar.Remove (inputChar.Length - 1, 1);
-                  cursorPos -= SPACEPERLETTER;
-                  CursorLeft = cursorPos;
-                  Write (mCircle);
-                  if (inputChar.Length < WORDSIZE - 1) Write (mDot);
-                  CursorLeft = cursorPos;
-               }
+            case ConsoleKey.Backspace or ConsoleKey.LeftArrow when wordLength > 0:
+               mLetters[mPosition--] = default;
+               cursorPos -= SPACEPERLETTER;
+               CursorLeft = cursorPos;
+               Write (mCircle);
+               if (--wordLength < WORDSIZE - 1) Write (mDot);
+               CursorLeft = cursorPos;
                break;
-            case ConsoleKey.Enter:
-               if (inputChar.Length == WORDSIZE) return inputChar.ToString ();
-               break;
+            case ConsoleKey.Enter when wordLength == WORDSIZE:
+               return new string ([.. mLetters.Skip (mRow * WORDSIZE).Take (WORDSIZE).Select (a => a.letter)]);
             default:
-               if (char.IsLetter (key.KeyChar) && inputChar.Length < WORDSIZE) {
+               if (char.IsLetter (key.KeyChar) && wordLength < WORDSIZE) {
                   char c = char.ToUpper (key.KeyChar);
                   CursorLeft = cursorPos;
                   Write ($" {c} ");
-                  inputChar.Append (c);
+                  mLetters[mPosition++] = new (c, ConsoleColor.White);
                   cursorPos += SPACEPERLETTER;
-                  if (inputChar.Length < WORDSIZE) Write (mCircle);
+                  if (++wordLength < WORDSIZE) Write (mCircle);
                }
                break;
          }
@@ -253,7 +181,7 @@ public class Wordle {
             char ch = guess[index];
             if (ch == word[index]) {
                matchedPositions.Add (index);
-               mLetters[mRow * WORDSIZE + index] = new (ch, ConsoleColor.Green);
+               mLetters[mRow * WORDSIZE + index].color = ConsoleColor.Green;
                UpdateKeyColor (ch, ConsoleColor.Green);
             }
          }
@@ -265,7 +193,7 @@ public class Wordle {
                char wordChar = word[j];
                if (guessChar == wordChar) {
                   if (i != j && !matchedPositions.Contains (j)) {
-                     mLetters[position] = new (guessChar, ConsoleColor.Blue);
+                     mLetters[position].color = ConsoleColor.Blue;
                      UpdateKeyColor (guessChar, ConsoleColor.Blue);
                      matchedPositions.Add (j);
                      break;
@@ -273,8 +201,8 @@ public class Wordle {
                }
             }
             // Assigns the guessed character and updates its key color if the position is empty
-            if (mLetters[position].color == default) {
-               mLetters[position] = new (guessChar, ConsoleColor.DarkGray);
+            if (mLetters[position].color is not (ConsoleColor.Green or ConsoleColor.Blue)) {
+               mLetters[position].color = ConsoleColor.DarkGray;
                UpdateKeyColor (guessChar, ConsoleColor.DarkGray);
             }
          }
@@ -291,7 +219,6 @@ public class Wordle {
                                                                 && color is ConsoleColor.Green)
          mKeyColor[c] = color;
    }
-   #endregion
 
    // Reads words from the specified embedded text file and returns them as an array
    string[] ReadWordList (string name) {
@@ -305,18 +232,91 @@ public class Wordle {
       return words;
    }
 
+   #region Test Implementation --------------------------------------
+   void WriteOutput () {
+      StringBuilder output = new ();
+      for (int i = 0; i < ATTEMPTS; i++) {
+         output.Append ("   ");
+         for (int j = 0; j < WORDSIZE; j++) {
+            int position = i * WORDSIZE + j;
+            if (mLetters[position].letter != default) {
+               var (c, color) = mLetters[position];
+               output.Append (WriteLetter (c, color));
+            } else if (i == mRow && j % 5 == 0) output.Append (mCircle);
+            else output.Append (mDot);
+         }
+         output.AppendLine ();
+      }
+      output.AppendLine (mSeperatorLine);
+      for (int i = 0; i < 26; i++) {
+         char c = (char)('A' + i);
+         output.Append (WriteLetter (c, mKeyColor.TryGetValue (c, out ConsoleColor color) ? color
+                                                                            : ConsoleColor.White));
+         if ((i + 1) % KEYPERROW == 0) output.AppendLine ();
+      }
+      output.AppendLine ();
+      File.AppendAllText (mFilePath, output.ToString ());
+   }
+
+   string WriteLetter (char letter, ConsoleColor color) {
+      return color switch {
+         ConsoleColor.Green => $"{{{letter}}}",
+         ConsoleColor.Blue => $"[{letter}]",
+         ConsoleColor.DarkGray => $"({letter})",
+         _ => $" {letter} ",
+      };
+   }
+
+   string ReadWord (ref int index, string words) {
+      int wordLength = mPosition - mRow * WORDSIZE;
+      while (index < words.Length) {
+         var key = ConvertToKey (words[index++]);
+         switch (key) {
+            case ConsoleKey.Backspace when wordLength > 0:
+               mPosition--;
+               if (wordLength-- < WORDSIZE)
+                  (mLetters[mPosition], mLetters[mPosition + 1]) = (mLetters[mPosition + 1], default);
+               else mLetters[mPosition] = new (mCursor, ConsoleColor.White);
+               WriteOutput ();
+               break;
+            case ConsoleKey.Enter when wordLength == WORDSIZE:
+               return new string ([.. mLetters.Skip (mRow * WORDSIZE).Take (WORDSIZE).Select (a => a.letter)]);
+            default:
+               char c = (char)key;
+               if (c >= 'A' && c <= 'Z' && wordLength < WORDSIZE) {
+                  if (++wordLength < WORDSIZE)
+                     (mLetters[mPosition], mLetters[++mPosition]) = (new (c, ConsoleColor.White), new (mCursor, ConsoleColor.White));
+                  else mLetters[mPosition++] = new (c, ConsoleColor.White);
+                  WriteOutput ();
+               }
+               break;
+         }
+      }
+      return "";
+   }
+
+   ConsoleKey ConvertToKey (char ch) {
+      if (ch is '\n') return ConsoleKey.Enter;
+      else if (ch is '<') return ConsoleKey.Backspace;
+      else return (ConsoleKey)(char.ToUpper (ch));
+   }
+   #endregion
+   #endregion
+
    #region Private Data ---------------------------------------------
    LetterColor[] mLetters = new LetterColor[ATTEMPTS * WORDSIZE];
    Dictionary<char, ConsoleColor> mKeyColor = [];
    HashSet<string> mValidWords;
    string[] mSelectWords;
    int mRow = 0;
-   int mWindowWidth = WindowWidth;
+   int mPosition = 0;
+   int mWindowWidth = 0;
+   char mCursor = '◌';
+   string mFilePath = Path.GetFullPath (@"..\..\..\..\A14.2\", AppContext.BaseDirectory);
    string mSeperatorLine = new ('-', 25);
    string mCircle = " ◌ ";
    string mDot = " \u00b7 ";
    bool mPrintMessage = false;
-   StringBuilder inputChar = new ();
    #endregion
 
    #region Constants ------------------------------------------------
