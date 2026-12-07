@@ -17,8 +17,7 @@ class Program {
       CursorVisible = false;
       try {
          Wordle wordle = new ();
-         //wordle.Run ();
-         wordle.RunTest ("CLOUD\nPLANT\nGRAPE\nSMILE", "TRAIN", "Output_7.txt");
+         wordle.Run ();
       } catch (Exception ex) {
          WriteLine ($"Error: {ex.Message}");
       } finally {

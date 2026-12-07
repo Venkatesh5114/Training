@@ -51,6 +51,7 @@ public class Wordle {
       }
    }
 
+   /// <summary>Runs the Wordle game with predefined user inputs and records the game output to a file</summary>
    public void RunTest (string testWord, string secretWord, string filename) {
       mFilePath = Path.Combine (mFilePath, filename);
       if (File.Exists (mFilePath)) File.Delete (mFilePath);
@@ -233,6 +234,7 @@ public class Wordle {
    }
 
    #region Test Implementation --------------------------------------
+   // Writes the current game state and keyboard colors to the output file
    void WriteOutput () {
       StringBuilder output = new ();
       for (int i = 0; i < ATTEMPTS; i++) {
@@ -258,6 +260,7 @@ public class Wordle {
       File.AppendAllText (mFilePath, output.ToString ());
    }
 
+   // Returns a character formatted according to its assigned color
    string WriteLetter (char letter, ConsoleColor color) {
       return color switch {
          ConsoleColor.Green => $"{{{letter}}}",
@@ -267,6 +270,7 @@ public class Wordle {
       };
    }
 
+   // Processes user input to form a word, handling backspace and enter
    string ReadWord (ref int index, string words) {
       int wordLength = mPosition - mRow * WORDSIZE;
       while (index < words.Length) {
@@ -295,6 +299,7 @@ public class Wordle {
       return "";
    }
 
+   // Converts an input character into its corresponding console key
    ConsoleKey ConvertToKey (char ch) {
       if (ch is '\n') return ConsoleKey.Enter;
       else if (ch is '<') return ConsoleKey.Backspace;
