@@ -17,3 +17,4 @@
 *.csproj.user
 **/launchSettings.json
 **/TestResults/
+**/Wordle_Output/

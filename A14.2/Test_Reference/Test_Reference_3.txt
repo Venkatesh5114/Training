@@ -1,0 +1,211 @@
+    ◌  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+-------------------------
+ A  B  C  D  E  F  G 
+ H  I  J  K  L  M  N 
+ O  P  Q  R  S  T  U 
+ V  W  X  Y  Z 
+    G  ◌  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+-------------------------
+ A  B  C  D  E  F  G 
+ H  I  J  K  L  M  N 
+ O  P  Q  R  S  T  U 
+ V  W  X  Y  Z 
+    G  R  ◌  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+-------------------------
+ A  B  C  D  E  F  G 
+ H  I  J  K  L  M  N 
+ O  P  Q  R  S  T  U 
+ V  W  X  Y  Z 
+    G  R  A  ◌  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+-------------------------
+ A  B  C  D  E  F  G 
+ H  I  J  K  L  M  N 
+ O  P  Q  R  S  T  U 
+ V  W  X  Y  Z 
+    G  R  A  P  ◌ 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+-------------------------
+ A  B  C  D  E  F  G 
+ H  I  J  K  L  M  N 
+ O  P  Q  R  S  T  U 
+ V  W  X  Y  Z 
+    G  R  A  P  E 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+-------------------------
+ A  B  C  D  E  F  G 
+ H  I  J  K  L  M  N 
+ O  P  Q  R  S  T  U 
+ V  W  X  Y  Z 
+   (G){R}{A}(P)(E)
+    ◌  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+-------------------------
+{A} B  C  D (E) F (G)
+ H  I  J  K  L  M  N 
+ O (P) Q {R} S  T  U 
+ V  W  X  Y  Z 
+   (G){R}{A}(P)(E)
+    S  ◌  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+-------------------------
+{A} B  C  D (E) F (G)
+ H  I  J  K  L  M  N 
+ O (P) Q {R} S  T  U 
+ V  W  X  Y  Z 
+   (G){R}{A}(P)(E)
+    S  M  ◌  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+-------------------------
+{A} B  C  D (E) F (G)
+ H  I  J  K  L  M  N 
+ O (P) Q {R} S  T  U 
+ V  W  X  Y  Z 
+   (G){R}{A}(P)(E)
+    S  M  I  ◌  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+-------------------------
+{A} B  C  D (E) F (G)
+ H  I  J  K  L  M  N 
+ O (P) Q {R} S  T  U 
+ V  W  X  Y  Z 
+   (G){R}{A}(P)(E)
+    S  M  I  L  ◌ 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+-------------------------
+{A} B  C  D (E) F (G)
+ H  I  J  K  L  M  N 
+ O (P) Q {R} S  T  U 
+ V  W  X  Y  Z 
+   (G){R}{A}(P)(E)
+    S  M  I  L  E 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+-------------------------
+{A} B  C  D (E) F (G)
+ H  I  J  K  L  M  N 
+ O (P) Q {R} S  T  U 
+ V  W  X  Y  Z 
+   (G){R}{A}(P)(E)
+   (S)(M)[I](L)(E)
+    ◌  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+-------------------------
+{A} B  C  D (E) F (G)
+ H [I] J  K (L)(M) N 
+ O (P) Q {R}(S) T  U 
+ V  W  X  Y  Z 
+   (G){R}{A}(P)(E)
+   (S)(M)[I](L)(E)
+    T  ◌  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+-------------------------
+{A} B  C  D (E) F (G)
+ H [I] J  K (L)(M) N 
+ O (P) Q {R}(S) T  U 
+ V  W  X  Y  Z 
+   (G){R}{A}(P)(E)
+   (S)(M)[I](L)(E)
+    T  R  ◌  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+-------------------------
+{A} B  C  D (E) F (G)
+ H [I] J  K (L)(M) N 
+ O (P) Q {R}(S) T  U 
+ V  W  X  Y  Z 
+   (G){R}{A}(P)(E)
+   (S)(M)[I](L)(E)
+    T  R  A  ◌  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+-------------------------
+{A} B  C  D (E) F (G)
+ H [I] J  K (L)(M) N 
+ O (P) Q {R}(S) T  U 
+ V  W  X  Y  Z 
+   (G){R}{A}(P)(E)
+   (S)(M)[I](L)(E)
+    T  R  A  I  ◌ 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+-------------------------
+{A} B  C  D (E) F (G)
+ H [I] J  K (L)(M) N 
+ O (P) Q {R}(S) T  U 
+ V  W  X  Y  Z 
+   (G){R}{A}(P)(E)
+   (S)(M)[I](L)(E)
+    T  R  A  I  N 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+-------------------------
+{A} B  C  D (E) F (G)
+ H [I] J  K (L)(M) N 
+ O (P) Q {R}(S) T  U 
+ V  W  X  Y  Z 
+   (G){R}{A}(P)(E)
+   (S)(M)[I](L)(E)
+   {T}{R}{A}{I}{N}
+    ◌  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+    ·  ·  ·  ·  · 
+-------------------------
+{A} B  C  D (E) F (G)
+ H {I} J  K (L)(M){N}
+ O (P) Q {R}(S){T} U 
+ V  W  X  Y  Z 
+
+{You guessed the word TRAIN!}
