@@ -1,4 +1,13 @@
-﻿namespace PriorityQueue;
+﻿// ------------------------------------------------------------------------------------------------
+// Training ~ A training program for new joinees at Metamation, Batch - July 2026.
+// Copyright (c) TRUMPF Metamation India.
+// ------------------------------------------------------------------------------------------------
+// CustomPriorityQueue.cs
+// Custom PriorityQueue implementation.
+// ------------------------------------------------------------------------------------------------
+
+namespace PriorityQueue;
+
 public class CustomPriorityQueue<T> where T : IComparable<T> {
    public void Enqueue (T value) {
       mQueue.Add(value);
@@ -21,7 +30,7 @@ public class CustomPriorityQueue<T> where T : IComparable<T> {
       if (pos == 1) return;
       T childNode = mQueue[pos];
       T parentNode = mQueue[pos / 2];
-      if (parentNode.CompareTo (childNode) < 0) return;
+      if (parentNode.CompareTo (childNode) <= 0) return;
       else {
          mQueue[pos / 2] = childNode;
          mQueue[pos] = parentNode;

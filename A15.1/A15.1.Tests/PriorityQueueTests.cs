@@ -2,7 +2,7 @@
 // Training ~ A training program for new joinees at Metamation, Batch - July 2026.
 // Copyright (c) TRUMPF Metamation India.
 // ------------------------------------------------------------------------------------------------
-// PriorityQueueTests.cs
+// CustomPriorityQueueTests.cs
 // Tests the custom priority queue implementation.
 // ------------------------------------------------------------------------------------------------
 
