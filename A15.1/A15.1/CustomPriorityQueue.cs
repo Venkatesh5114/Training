@@ -11,34 +11,33 @@ namespace PriorityQueue;
 #region class CustomPriorityQueue -----------------------------------------------------------------
 public class CustomPriorityQueue<T> where T : IComparable<T> {
    #region Constructor ----------------------------------------------
-   public CustomPriorityQueue () {
-      mQueue = [];
-      mIndex = 0;
-   }
+   public CustomPriorityQueue () => mQueue = [];
    #endregion
 
    #region Properties -----------------------------------------------
    /// <summary>Returns true if the queue is empty</summary>
-   public bool IsEmpty => mIndex == 0;
+   public bool IsEmpty => mQueue.Count == 0;
 
    /// <summary>Returns the number of elements in the queue</summary>
-   public int Count => mIndex;
+   public int Count => mQueue.Count;
    #endregion
 
    #region Methods --------------------------------------------------
-   public void Clear () => mQueue = [];
+   /// <summary>Clears all elements from the queue</summary>
+   public void Clear () => mQueue.Clear ();
 
    /// <summary>Adds an element to the priority queue</summary>
    public void Enqueue (T value) {
-      mQueue.Add(value);
-      SiftUp (mIndex++);
+      mQueue.Add (value);
+      SiftUp (Count - 1);
    }
 
    /// <summary>Removes and returns the minimum element</summary>
    public T Dequeue () {
       if (Count == 0) throw new InvalidOperationException ("Queue is empty");
       T min = mQueue[FIRSTELEMENT];
-      mQueue[FIRSTELEMENT] = mQueue[--mIndex];
+      mQueue[0] = mQueue[^1];
+      mQueue.RemoveAt (Count - 1);
       SiftDown (FIRSTELEMENT);
       return min;
    }
@@ -59,10 +58,11 @@ public class CustomPriorityQueue<T> where T : IComparable<T> {
    // Moves the element down to maintain the heap property
    void SiftDown (int pos) {
       int child = pos * 2 + 1;
-      if (child > Count) return;
-      if (child < Count && mQueue[child + 1].CompareTo (mQueue[child]) < 0) ++child;
-      if (mQueue[pos].CompareTo (mQueue[child]) <= 0) return;
-      else {
+      if (child > Count - 1) return;
+      if (child < Count - 1 && mQueue[child + 1].CompareTo (mQueue[child]) < 0) ++child;
+      if (child < Count) {
+         if (mQueue[pos].CompareTo (mQueue[child]) <= 0) return;
+      } else {
          (mQueue[child], mQueue[pos]) = (mQueue[pos], mQueue[child]);
          SiftDown (child);
       }
@@ -71,7 +71,6 @@ public class CustomPriorityQueue<T> where T : IComparable<T> {
 
    #region Private data ---------------------------------------------
    List<T> mQueue;
-   int mIndex;
    #endregion
 
    #region Constants ------------------------------------------------
