@@ -2,62 +2,80 @@
 // Training ~ A training program for new joinees at Metamation, Batch - July 2026.
 // Copyright (c) TRUMPF Metamation India.
 // ------------------------------------------------------------------------------------------------
-// CustomPriorityQueue.cs
-// Custom PriorityQueue implementation.
+// CustomPriorityQueueTests.cs
+// Tests the custom priority queue implementation.
 // ------------------------------------------------------------------------------------------------
 
 namespace PriorityQueue;
 
+#region class CustomPriorityQueue -----------------------------------------------------------------
 public class CustomPriorityQueue<T> where T : IComparable<T> {
+   #region Constructor ----------------------------------------------
+   public CustomPriorityQueue () {
+      mQueue = [];
+      mIndex = 0;
+   }
+   #endregion
+
+   #region Properties -----------------------------------------------
+   /// <summary>Returns true if the queue is empty</summary>
+   public bool IsEmpty => mIndex == 0;
+
+   /// <summary>Returns the number of elements in the queue</summary>
+   public int Count => mIndex;
+   #endregion
+
+   #region Methods --------------------------------------------------
+   public void Clear () => mQueue = [];
+
+   /// <summary>Adds an element to the priority queue</summary>
    public void Enqueue (T value) {
       mQueue.Add(value);
-      SiftUp (Count);
+      SiftUp (mIndex++);
    }
+
+   /// <summary>Removes and returns the minimum element</summary>
    public T Dequeue () {
       if (Count == 0) throw new InvalidOperationException ("Queue is empty");
-      T min = mQueue[1];
-      mQueue[1] = mQueue[^1];
-      mQueue.RemoveAt (Count);
-      SiftDown (1);
+      T min = mQueue[FIRSTELEMENT];
+      mQueue[FIRSTELEMENT] = mQueue[--mIndex];
+      SiftDown (FIRSTELEMENT);
       return min;
    }
+   #endregion
 
-   public bool IsEmpty => Count == 0;
-
-   public int Count => mQueue.Count - 1;
-
+   #region Implementation -------------------------------------------
+   // Moves the element up to maintain the heap property
    void SiftUp (int pos) {
-      if (pos == 1) return;
-      T childNode = mQueue[pos];
-      T parentNode = mQueue[pos / 2];
-      if (parentNode.CompareTo (childNode) <= 0) return;
+      if (pos == 0) return;
+      int parent = (pos - 1) / 2;
+      if (mQueue[parent].CompareTo (mQueue[pos]) < 0) return;
       else {
-         mQueue[pos / 2] = childNode;
-         mQueue[pos] = parentNode;
-         SiftUp (pos / 2);
+         (mQueue[parent], mQueue[pos]) = (mQueue[pos], mQueue[parent]);
+         SiftUp (parent);
       }
    }
 
+   // Moves the element down to maintain the heap property
    void SiftDown (int pos) {
-      int index = Count;
-      if (index == pos) return;
-      else if (index == pos * 2 && mQueue[pos * 2].CompareTo (mQueue[pos]) < 0) {
-         (mQueue[pos], mQueue[pos * 2]) = (mQueue[pos * 2], mQueue[pos]);
-         return;
-      } else if (index >= pos * 2 + 1) {
-         T parentNode = mQueue[pos];
-         T childLeft = mQueue[pos * 2];
-         T childRight = mQueue[pos * 2 + 1];
-         if (parentNode.CompareTo (childLeft) < 0 && parentNode.CompareTo (childRight) < 0) return;
-         else if (childLeft.CompareTo (childRight) < 0) {
-            (mQueue[pos * 2], mQueue[pos]) = (parentNode, childLeft);
-            SiftDown (pos * 2);
-         } else {
-            (mQueue[pos * 2 + 1], mQueue[pos]) = (parentNode, childRight);
-            SiftDown (pos * 2 + 1);
-         }
-      } else return;
+      int child = pos * 2 + 1;
+      if (child > Count) return;
+      if (child < Count && mQueue[child + 1].CompareTo (mQueue[child]) < 0) ++child;
+      if (mQueue[pos].CompareTo (mQueue[child]) <= 0) return;
+      else {
+         (mQueue[child], mQueue[pos]) = (mQueue[pos], mQueue[child]);
+         SiftDown (child);
+      }
    }
+   #endregion
 
-   List<T> mQueue = [default!];
+   #region Private data ---------------------------------------------
+   List<T> mQueue;
+   int mIndex;
+   #endregion
+
+   #region Constants ------------------------------------------------
+   const int FIRSTELEMENT = 0;
+   #endregion
 }
+#endregion
