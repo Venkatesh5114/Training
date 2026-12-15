@@ -10,7 +10,7 @@ class WordleGame {
    }
 
    public LetterAndState[] Letters => mLetters;
-   public Dictionary<char, ELetterState> KeyState => mKeyState; 
+   public Dictionary<char, ELetterState> KeyState => mKeyState;
    public int Row { get; private set; } = 0;
    public EGameState UpdateWordState (string guess) {
       if (Row == ATTEMPTS) return EGameState.AttemptsExhausted;

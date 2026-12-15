@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics;
+using System.Text;
 using System.Threading.Tasks.Sources;
 using Wordle;
 using static System.Console;
@@ -9,6 +10,7 @@ class WordleDisplay {
    }
 
    public void Run () {
+      OutputEncoding = new UnicodeEncoding ();
       Display ();
       while (!mWordleViewModel.IsGameOver) {
          mWordleViewModel.UpdateKeyInfo (ReadKey ());
@@ -19,14 +21,17 @@ class WordleDisplay {
       int gamePosition = (WindowWidth - WORDSIZE * SPACEPERLETTER) / 2 - 1;
       CursorTop = 0;
       bool cursorPrinted = false;
+      bool guessPrinted = false;
       for (int i = 0; i < ATTEMPTS; i++) {
          CursorLeft = gamePosition;
+         guessPrinted = false;
          for (int j = 0; j < WORDSIZE; j++) {
             int position = i * WORDSIZE + j;
             var (letter, letterState) = mWordleViewModel.ReturnLetterState (position);
             if (letter != default) DisplayText ($" {letter} ", UpdateColor (letterState));
-            else if (mWordleViewModel.CorrectGuess.Length > j) Write ($" {mWordleViewModel.CorrectGuess[j]} ");
-            else if (!cursorPrinted) { Write ($" {mCursor} "); cursorPrinted = true; } else Write ($" {mDot} ");
+            else if (mWordleViewModel.CorrectGuess.Length > j && position == i + 1) { Write ($" {mWordleViewModel.CorrectGuess[j]} "); }
+            else if (!cursorPrinted) { Write ($" {mCursor} "); cursorPrinted = true; }
+            else Write ($" {mDot} ");
          }
          WriteLine ();
       }
