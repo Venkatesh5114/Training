@@ -10,6 +10,7 @@ class WordleGame {
    }
 
    public LetterAndState[] Letters => mLetters;
+   public Dictionary<char, ELetterState> KeyState => mKeyState; 
    public int Row { get; private set; } = 0;
    public EGameState UpdateWordState (string guess) {
       if (Row == ATTEMPTS) return EGameState.AttemptsExhausted;
@@ -30,7 +31,7 @@ class WordleGame {
          if (ch == word[index]) {
             matchedPositions.Add (index);
             mLetters[Row * WORDSIZE + index] = new (ch, ELetterState.CorrectPosition);
-            UpdateKeyColor (ch, ConsoleColor.Green);
+            UpdateKeyState (ch, ELetterState.CorrectPosition);
          }
       }
       // Identify letters present in the word but at incorrect positions
@@ -41,8 +42,8 @@ class WordleGame {
             char wordChar = word[j];
             if (guessChar == wordChar) {
                if (i != j && !matchedPositions.Contains (j)) {
-                  mLetters[position] = new (guessChar, ELetterState.CorrectPosition);
-                  UpdateKeyColor (guessChar, ConsoleColor.Blue);
+                  mLetters[position] = new (guessChar, ELetterState.IncorrectPosition);
+                  UpdateKeyState (guessChar, ELetterState.IncorrectPosition);
                   matchedPositions.Add (j);
                   break;
                }
@@ -51,13 +52,20 @@ class WordleGame {
          // Assigns the guessed character and updates its key color if the position is empty
          if (mLetters[position].Letter != guessChar) {
             mLetters[position] = new (guessChar, ELetterState.NotInWord);
-            UpdateKeyColor (guessChar, ConsoleColor.DarkGray);
+            UpdateKeyState (guessChar, ELetterState.NotInWord);
          }
       }
    }
 
+   void UpdateKeyState (char c, ELetterState state) {
+      if (!mKeyState.TryGetValue (c, out ELetterState keyState) || keyState is ELetterState.IncorrectPosition
+                                                                && state is ELetterState.CorrectPosition)
+         mKeyState[c] = state;
+   }
+
    #region Private data --------------------------------------------
    readonly HashSet<string> mValidWords;
+   readonly Dictionary<char, ELetterState> mKeyState = [];
    readonly LetterAndState[] mLetters = new LetterAndState[ATTEMPTS * WORDSIZE];
    readonly string mSecretWord;
    #endregion
@@ -76,6 +84,7 @@ record struct LetterAndState (char Letter, ELetterState LetterState);
 
 #region enum ELetterState -------------------------------------------
 enum ELetterState {
+   NotEvaluated,
    CorrectPosition,
    IncorrectPosition,
    NotInWord

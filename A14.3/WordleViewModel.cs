@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using System.Reflection.Metadata.Ecma335;
+using System.Text;
 using Wordle;
 
 class WordleViewModel {
@@ -13,7 +14,7 @@ class WordleViewModel {
    public void UpdateKeyInfo (ConsoleKeyInfo key) {
       switch (key.Key) {
          case ConsoleKey.Enter when CorrectGuess.Length == 5:
-            UpdateMessage (mWordleGame.UpdateWordState (CorrectGuess.ToString ()));
+            UpdateMessageandGameState (mWordleGame.UpdateWordState (CorrectGuess.ToString ()));
             CorrectGuess.Clear ();
             break;
          case ConsoleKey.Backspace when CorrectGuess.Length > 0:
@@ -25,21 +26,22 @@ class WordleViewModel {
       }
    }
    public LetterAndState ReturnLetterState (int pos) => mWordleGame.Letters[pos];
+   public ELetterState ReturnKeyState(char c) => mWordleGame.KeyState.TryGetValue (c, out var state) ? state : ELetterState.NotEvaluated;
 
-   void UpdateMessage (EGameState wordState) {
+   void UpdateMessageandGameState (EGameState wordState) {
       switch (wordState) {
          case EGameState.CorrectWord:
-            Message = ($"You guessed the word in {mWordleGame.Row} tries", EGameState);
+            Message = ($"You guessed the word in {mWordleGame.Row} tries", EGameState.CorrectWord);
             IsGameOver = true;
             break;
          case EGameState.InvalidWord:
-            Message = ($"{CorrectGuess} is not a word", ConsoleColor.Yellow); break;
+            Message = ($"{CorrectGuess} is not a word", EGameState.InvalidWord); break;
          case EGameState.AttemptsExhausted:
-            Message = ($"Sorry - the word was {CorrectGuess}", ConsoleColor.Red);
+            Message = ($"Sorry - the word was {CorrectGuess}", EGameState.AttemptsExhausted);
             IsGameOver = true;
             break;
-         default:
-            Message = ("", default); break;
+         case EGameState.ValidWord:
+            Message = ("", EGameState.ValidWord); break;
       }
    }
 

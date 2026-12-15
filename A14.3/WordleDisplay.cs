@@ -1,4 +1,6 @@
-﻿using Wordle;
+﻿using System.Diagnostics;
+using System.Threading.Tasks.Sources;
+using Wordle;
 using static System.Console;
 
 class WordleDisplay {
@@ -16,30 +18,34 @@ class WordleDisplay {
    void Display () {
       int gamePosition = (WindowWidth - WORDSIZE * SPACEPERLETTER) / 2 - 1;
       CursorTop = 0;
+      bool cursorPrinted = false;
       for (int i = 0; i < ATTEMPTS; i++) {
          CursorLeft = gamePosition;
          for (int j = 0; j < WORDSIZE; j++) {
             int position = i * WORDSIZE + j;
             var (letter, letterState) = mWordleViewModel.ReturnLetterState (position);
-            if (letter != default) {
-               DisplayLetter (letter, UpdateColor (letterState));
-            } else Write ($" {mDot} ");
+            if (letter != default) DisplayText ($" {letter} ", UpdateColor (letterState));
+            else if (mWordleViewModel.CorrectGuess.Length > j) Write ($" {mWordleViewModel.CorrectGuess[j]} ");
+            else if (!cursorPrinted) { Write ($" {mCursor} "); cursorPrinted = true; } else Write ($" {mDot} ");
          }
          WriteLine ();
       }
+      int keyPosition = (WindowWidth - KEYPERROW * SPACEPERLETTER) / 2;
+      CursorLeft = keyPosition - SPACEPERLETTER;
+      WriteLine (mSeperatorLine);
+      CursorLeft = keyPosition;
+      for (int i = 0; i < 26; i++) {
+         char c = (char)('A' + i);
+         DisplayText ($" {c} ", UpdateColor (mWordleViewModel.ReturnKeyState (c)));
+         if ((i + 1) % KEYPERROW == 0) { WriteLine (); CursorLeft = keyPosition; }
+      }
       var (message, state) = mWordleViewModel.Message;
-      DisplayMessage (message, UpdateColor (state));
-
-   }
-   void DisplayLetter (char c, ConsoleColor color) {
-      ForegroundColor = color;
-      Write ($" {c} ");
-      ResetColor ();
+      DisplayText (message, UpdateColor (state));
    }
 
-   void DisplayMessage (string message, ConsoleColor color) {
+   void DisplayText (string text, ConsoleColor color) {
       ForegroundColor = color;
-      Write (message);
+      Write (text);
       ResetColor ();
    }
 
@@ -57,7 +63,7 @@ class WordleDisplay {
       _ => ConsoleColor.White,
    };
 
-
+   string mSeperatorLine = new ('-', 25);
    readonly char mCursor = '◌';
    readonly char mDot = '\u00b7';
    readonly WordleViewModel mWordleViewModel;
