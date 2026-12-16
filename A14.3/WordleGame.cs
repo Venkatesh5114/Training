@@ -3,22 +3,23 @@
 namespace Wordle;
 
 #region class Wordle ------------------------------------------------------------------------------
-class WordleGame {
-   public WordleGame (WordBank wordBank) {
+public class WordleGame {
+   public WordleGame (WordBank wordBank, string? secretWord = null) {
       mValidWords = wordBank.ValidWordList;
-      mSecretWord = wordBank.SelectWord ();
+      mSecretWord = secretWord == null ? wordBank.SelectWord () : secretWord;
    }
 
+   public string SecretWord => mSecretWord;
    public LetterAndState[] Letters => mLetters;
    public Dictionary<char, ELetterState> KeyState => mKeyState;
    public int Row { get; private set; } = 0;
    public EGameState UpdateWordState (string guess) {
-      if (Row == ATTEMPTS) return EGameState.AttemptsExhausted;
       if (mValidWords.Contains (guess)) {
          Evaluate (guess, mSecretWord);
          Row++;
       } else return EGameState.InvalidWord;
       if (guess == mSecretWord) return EGameState.CorrectWord;
+      if (Row == ATTEMPTS) return EGameState.AttemptsExhausted;
       return EGameState.ValidWord;
    }
 
@@ -79,11 +80,11 @@ class WordleGame {
 #endregion
 
 #region struct LetterAndState ---------------------------------------
-record struct LetterAndState (char Letter, ELetterState LetterState);
+public readonly record struct LetterAndState (char Letter, ELetterState LetterState);
 #endregion
 
 #region enum ELetterState -------------------------------------------
-enum ELetterState {
+public enum ELetterState {
    NotEvaluated,
    CorrectPosition,
    IncorrectPosition,
@@ -92,7 +93,8 @@ enum ELetterState {
 #endregion
 
 #region enum EWordState ---------------------------------------------
-enum EGameState {
+public enum EGameState {
+   NotEvaluated,
    ValidWord,
    InvalidWord,
    CorrectWord,

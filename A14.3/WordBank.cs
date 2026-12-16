@@ -1,6 +1,4 @@
-﻿using Wordle;
-
-class WordBank {
+﻿public class WordBank {
    public WordBank (string secretWordList, string validWordList) {
       mFileName1 = secretWordList;
       mFileName2 = validWordList;

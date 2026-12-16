@@ -1,41 +1,50 @@
-﻿using System.Diagnostics;
-using System.Text;
-using System.Threading.Tasks.Sources;
+﻿using System.Text;
 using Wordle;
 using static System.Console;
 
 class WordleDisplay {
    public WordleDisplay (WordleViewModel wordleViewModel) {
       mWordleViewModel = wordleViewModel;
+      mWindowWidth = WindowWidth;
    }
 
    public void Run () {
       OutputEncoding = new UnicodeEncoding ();
       Display ();
       while (!mWordleViewModel.IsGameOver) {
-         mWordleViewModel.UpdateKeyInfo (ReadKey ());
+         mWordleViewModel.UpdateKeyInfo (ReadKey (true));
+         if (mMsgPrinted) EraseMessage ();
          Display ();
       }
    }
    void Display () {
-      int gamePosition = (WindowWidth - WORDSIZE * SPACEPERLETTER) / 2 - 1;
+      if (mWindowWidth != WindowWidth) {
+         Clear ();
+         mWindowWidth = WindowWidth;
+      }
+      int gamePosition = (mWindowWidth - WORDSIZE * SPACEPERLETTER) / 2 - 1;
       CursorTop = 0;
       bool cursorPrinted = false;
       bool guessPrinted = false;
       for (int i = 0; i < ATTEMPTS; i++) {
          CursorLeft = gamePosition;
-         guessPrinted = false;
          for (int j = 0; j < WORDSIZE; j++) {
             int position = i * WORDSIZE + j;
             var (letter, letterState) = mWordleViewModel.ReturnLetterState (position);
             if (letter != default) DisplayText ($" {letter} ", UpdateColor (letterState));
-            else if (mWordleViewModel.CorrectGuess.Length > j && position == i + 1) { Write ($" {mWordleViewModel.CorrectGuess[j]} "); }
-            else if (!cursorPrinted) { Write ($" {mCursor} "); cursorPrinted = true; }
+            else if (mWordleViewModel.CorrectGuess.Length > j && i == mWordleViewModel.Row) {
+               Write ($" {mWordleViewModel.CorrectGuess[j]} ");
+               guessPrinted = true;
+            }
+            else if (!cursorPrinted) {
+               if (!(guessPrinted && j == 0)) Write ($" {mCursor} ");
+               cursorPrinted = true;
+            }
             else Write ($" {mDot} ");
          }
          WriteLine ();
       }
-      int keyPosition = (WindowWidth - KEYPERROW * SPACEPERLETTER) / 2;
+      int keyPosition = (mWindowWidth - KEYPERROW * SPACEPERLETTER) / 2;
       CursorLeft = keyPosition - SPACEPERLETTER;
       WriteLine (mSeperatorLine);
       CursorLeft = keyPosition;
@@ -45,13 +54,26 @@ class WordleDisplay {
          if ((i + 1) % KEYPERROW == 0) { WriteLine (); CursorLeft = keyPosition; }
       }
       var (message, state) = mWordleViewModel.Message;
-      DisplayText (message, UpdateColor (state));
+      if(message != "") {
+         int row = (mWindowWidth - message.Length) / 2;
+         int col = MESSAGEROW;
+         SetCursorPosition (row, col);
+         DisplayText (message, UpdateColor (state));
+         mMsgPrinted = true;
+      }
    }
 
    void DisplayText (string text, ConsoleColor color) {
       ForegroundColor = color;
       Write (text);
       ResetColor ();
+   }
+
+   // Clears the message displayed on the console
+   void EraseMessage () {
+      SetCursorPosition (0, MESSAGEROW);
+      Write (new string (' ', mWindowWidth));
+      mMsgPrinted = false;
    }
 
    ConsoleColor UpdateColor (ELetterState state) => state switch {
@@ -72,6 +94,8 @@ class WordleDisplay {
    readonly char mCursor = '◌';
    readonly char mDot = '\u00b7';
    readonly WordleViewModel mWordleViewModel;
+   int mWindowWidth;
+   bool mMsgPrinted = false;
 
    const int KEYPERROW = 7;
    const int ATTEMPTS = 6;

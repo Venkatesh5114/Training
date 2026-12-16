@@ -12,5 +12,6 @@
   <Project Path="A07/A07.csproj" />
   <Project Path="A12/A12.csproj" />
   <Project Path="A14.1/A14.1.csproj" />
+  <Project Path="A14.3.Test/A14.3.Test.csproj" />
   <Project Path="A14.3/A14.3.csproj" />
 </Solution>
