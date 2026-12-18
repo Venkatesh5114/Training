@@ -6,46 +6,54 @@ public class WordleViewModel {
       mWordleGame = wordleGame;
    }
 
-   public StringBuilder CorrectGuess { get; private set; } = new ();
-   public (string message, EGameState state) Message { get; private set; } = ("", EGameState.NotEvaluated);
+   public StringBuilder Guess { get; private set; } = new ();
+   public (string message, EGameState state) Message { get; private set; } = ("", EGameState.None);
    public bool IsGameOver { get; private set; }
    public int Row => mWordleGame.Row;
+   public int MaxAttempts => WordleGame.MaxAttempts;
+   public int WordSize => WordleGame.WordSize;
 
    public void UpdateKeyInfo (ConsoleKeyInfo key) {
-      Message = ("", EGameState.NotEvaluated);
+      Message = ("", EGameState.None);
       switch (key.Key) {
-         case ConsoleKey.Enter when CorrectGuess.Length == 5:
-            UpdateMessageandGameState (mWordleGame.UpdateWordState (CorrectGuess.ToString ()));
+         case ConsoleKey.Enter when Guess.Length == WordSize:
+            UpdateMessageandGameState (mWordleGame.UpdateWordState (Guess.ToString ()));
             break;
-         case ConsoleKey.Backspace when CorrectGuess.Length > 0:
-            CorrectGuess.Remove (CorrectGuess.Length - 1, 1); break;
+         case ConsoleKey.Backspace when Guess.Length > 0:
+            Guess.Remove (Guess.Length - 1, 1); break;
          default:
             char ch = key.KeyChar;
-            if (char.IsAsciiLetter (ch) && CorrectGuess.Length < 5) CorrectGuess.Append (char.ToUpper (ch));
+            if (char.IsAsciiLetter (ch) && Guess.Length < WordSize) Guess.Append (char.ToUpper (ch));
             break;
       }
    }
-   public LetterAndState ReturnLetterState (int pos) => mWordleGame.Letters[pos];
-   public ELetterState ReturnKeyState (char c) => mWordleGame.KeyState.TryGetValue (c, out var state) ? state : ELetterState.NotEvaluated;
+   public (char letter, ELetterState letterState) LetterAndState (int pos) {
+      if (pos < mWordleGame.Row * WordSize) {
+         var (letter, letterState) = mWordleGame.ReturnLetterState (pos);
+         return (letter, letterState);
+      }
+      else if (Guess.Length > pos - mWordleGame.Row * WordSize)
+         return (Guess[pos - mWordleGame.Row * WordSize], ELetterState.None);
+      else if()
+   }
    void UpdateMessageandGameState (EGameState wordState) {
       switch (wordState) {
          case EGameState.CorrectWord:
-            CorrectGuess.Clear ();
+            Guess.Clear ();
             Message = ($"You guessed the word in {mWordleGame.Row} tries", EGameState.CorrectWord);
             IsGameOver = true;
             break;
          case EGameState.InvalidWord:
-            Message = ($"{CorrectGuess} is not a word", EGameState.InvalidWord); break;
+            Message = ($"{Guess} is not a word", EGameState.InvalidWord); break;
          case EGameState.AttemptsExhausted:
             Message = ($"Sorry - the word was {mWordleGame.SecretWord}", EGameState.AttemptsExhausted);
             IsGameOver = true;
             break;
          case EGameState.ValidWord:
-            CorrectGuess.Clear ();
+            Guess.Clear ();
             Message = ("", EGameState.ValidWord); break;
       }
    }
-
 
    readonly WordleGame mWordleGame;
 }

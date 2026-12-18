@@ -9,6 +9,14 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Test_Reference\Test_Reference_1.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Test_Reference\Test_Reference_1.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="MSTest" Version="4.0.2" />
   </ItemGroup>
 

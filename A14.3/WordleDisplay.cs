@@ -1,4 +1,12 @@
-﻿using System.Text;
+﻿// ------------------------------------------------------------------------------------------------
+// Training ~ A training program for new joinees at Metamation, Batch - July 2026.
+// Copyright (c) TRUMPF Metamation India.
+// ------------------------------------------------------------------------------------------------
+// WordleDisplay.cs
+// Handles Wordle word lists, randomly selects a secret word, and validates user input.
+// ------------------------------------------------------------------------------------------------
+
+using System.Text;
 using Wordle;
 using static System.Console;
 
@@ -26,18 +34,19 @@ class WordleDisplay {
       CursorTop = 0;
       bool cursorPrinted = false;
       bool guessPrinted = false;
-      for (int i = 0; i < ATTEMPTS; i++) {
+      for (int i = 0; i < mWordleViewModel.MaxAttempts; i++) {
          CursorLeft = gamePosition;
-         for (int j = 0; j < WORDSIZE; j++) {
-            int position = i * WORDSIZE + j;
+         for (int j = 0; j < mWordleViewModel.WordSize; j++) {
+            int position = i * mWordleViewModel.WordSize + j;
             var (letter, letterState) = mWordleViewModel.ReturnLetterState (position);
             if (letter != default) DisplayText ($" {letter} ", UpdateColor (letterState));
-            else if (mWordleViewModel.CorrectGuess.Length > j && i == mWordleViewModel.Row) {
-               Write ($" {mWordleViewModel.CorrectGuess[j]} ");
+            else if (mWordleViewModel.Guess.Length > j && i == mWordleViewModel.Row) {
+               Write ($" {mWordleViewModel.Guess[j]} ");
                guessPrinted = true;
             }
             else if (!cursorPrinted) {
                if (!(guessPrinted && j == 0)) Write ($" {mCursor} ");
+               else Write ($" {mDot} ");
                cursorPrinted = true;
             }
             else Write ($" {mDot} ");

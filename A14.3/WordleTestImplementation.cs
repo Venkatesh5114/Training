@@ -10,8 +10,8 @@ public class TestImplementation {
       mFilePath = Path.Combine (mFilePath, filename);
       if (File.Exists (mFilePath)) File.Delete (mFilePath);
       WriteOutput ();
-      while (mIndex > 0) {
-         mWordleViewModel.UpdateKeyInfo (ConvertToKey (testWord[mIndex]));
+      while (mIndex < testWord.Length) {
+         mWordleViewModel.UpdateKeyInfo (ConvertToKey (testWord[mIndex++]));
          WriteOutput ();
       }
    }
@@ -27,23 +27,29 @@ public class TestImplementation {
             int position = i * WORDSIZE + j;
             var (letter, letterState) = mWordleViewModel.ReturnLetterState (position);
             if (letter != default) output.Append (UpdateText ($"{letter}", letterState));
-            else if (mWordleViewModel.CorrectGuess.Length > j && i == mWordleViewModel.Row) {
-               output.Append ($" {mWordleViewModel.CorrectGuess[j]} ");
+            else if (mWordleViewModel.Guess.Length > j && i == mWordleViewModel.Row) {
+               output.Append ($" {mWordleViewModel.Guess[j]} ");
                guessPrinted = true;
             } else if (!cursorPrinted) {
                if (!(guessPrinted && j == 0)) output.Append ($" {mCursor} ");
+               else output.Append ($" {mDot} ");
                cursorPrinted = true;
-            } else output.Append (mDot);
+            }
+            else output.Append ($" {mDot} ");
          }
          output.AppendLine ();
       }
       output.AppendLine (mSeperatorLine);
       for (int i = 0; i < 26; i++) {
          char c = (char)('A' + i);
-         output.Append (UpdateText ($" {c} ", mWordleViewModel.ReturnKeyState (c)));
+         output.Append (UpdateText ($"{c}", mWordleViewModel.ReturnKeyState (c)));
          if ((i + 1) % KEYPERROW == 0) output.AppendLine ();
       }
       output.AppendLine ();
+      var (message, state) = mWordleViewModel.Message;
+      if (message != "") {
+         output.AppendLine (UpdateText (message, state));
+      }
       File.AppendAllText (mFilePath, output.ToString ());
    }
 
@@ -54,7 +60,7 @@ public class TestImplementation {
       _ => $" {text} "
    };
 
-   string UpdateColor (string text, EGameState state) => state switch {
+   string UpdateText (string text, EGameState state) => state switch {
       EGameState.CorrectWord => $"{{{text}}}",
       EGameState.InvalidWord => $"[{text}]",
       EGameState.AttemptsExhausted => $"({text})",
